@@ -2,7 +2,7 @@
 
 - [x] list out tasks
 - [x] swap init over to web component
-- [] setup basic form using veevalidate to manage form state
+- [x] setup basic form using veevalidate to manage form state
 - [] setup repayment calculation and basic ui
 - [] setup api integration
 - [] tidy up form fields using components
