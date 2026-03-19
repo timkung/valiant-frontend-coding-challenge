@@ -1,1 +1,22 @@
-TODO: Quick scratch breakdown of your to-dos, how you broke up the different tasks and any QA / tests you did.
+# loan repayment calculator
+
+- [x] list out tasks
+- [] swap init over to web component
+- [] setup basic form using veevalidate to manage form state
+- [] setup repayment calculation and basic ui
+- [] setup api integration
+- [] tidy up form fields using components
+- [] add field validation
+- [] base styling
+- [] responsive styles
+- [] unit test calculations
+- [] unit test components
+- [] cypress integration test
+- [] cypress e2e test
+
+## fields
+
+* loan amount
+* purpose
+* repayment frequency
+* loan term
