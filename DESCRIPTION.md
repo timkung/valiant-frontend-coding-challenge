@@ -1,7 +1,7 @@
 # loan repayment calculator
 
 - [x] list out tasks
-- [] swap init over to web component
+- [x] swap init over to web component
 - [] setup basic form using veevalidate to manage form state
 - [] setup repayment calculation and basic ui
 - [] setup api integration

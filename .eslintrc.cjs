@@ -4,11 +4,19 @@ module.exports = {
     'plugin:vue/vue3-recommended',
     'plugin:cypress/recommended',
   ],
+  parserOptions: {
+    ecmaVersion: 'latest',
+    sourceType: 'module',
+    parser: require('@typescript-eslint/parser'),
+  },
+  plugins: [
+    '@typescript-eslint',
+  ],
   overrides: [
     {
       files: [
         './index.html',
-        './src/**/*.{js,vue}',
+        './src/**/*.{js,ts,vue}',
       ],
       plugins: ['tailwindcss'],
       extends: ['plugin:tailwindcss/recommended'],
