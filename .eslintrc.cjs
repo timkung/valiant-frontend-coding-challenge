@@ -22,6 +22,13 @@ module.exports = {
       extends: ['plugin:tailwindcss/recommended'],
     },
     {
+      files: ['**/*.d.ts'],
+      rules: {
+        // Ambient interfaces (e.g. ImportMetaEnv) are used by TypeScript only.
+        'no-unused-vars': 'off',
+      },
+    },
+    {
       files: [
         'tests/unit/**',
       ],

@@ -4,7 +4,7 @@
 - [x] swap init over to web component
 - [x] setup basic form using veevalidate to manage form state
 - [x] setup repayment calculation and basic ui
-- [] setup api integration
+- [x] setup api integration
 - [] tidy up form fields using components
 - [] add field validation
 - [] base styling

@@ -1,19 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useForm } from 'vee-validate'
 
+import type { LoanPurposeOptionResponse } from '@/api/types/loanOptions'
+import AppLoadingSpinner from '@/components/AppLoadingSpinner.vue'
 import LoanRepaymentResults from '@/components/LoanRepaymentResults.vue'
+import { useLoanPurposesQuery } from '@/queries/useLoanPurposesQuery'
+import { useRequestedRepaymentPeriodsQuery } from '@/queries/useRequestedRepaymentPeriodsQuery'
+import { useRequestedTermMonthsQuery } from '@/queries/useRequestedTermMonthsQuery'
 import { computeLoanRepayment } from '@/utils/computeLoanRepayment'
 import { ceilToDollars } from '@/utils/money'
-
-type SelectOption<TValue extends string | number> = {
-  label: string
-  value: TValue
-}
-
-type LoanPurposeOption = SelectOption<string> & {
-  annualRate: number
-}
 
 type LoanCalculatorFormValues = {
   loanAmount: string
@@ -22,27 +18,20 @@ type LoanCalculatorFormValues = {
   loanTermMonths: number | ''
 }
 
-const loanPurposeOptions: LoanPurposeOption[] = [
-  { label: 'Day-to-day capital', value: 'general', annualRate: 0.1 },
-  { label: 'Vehicle or transport', value: 'vehicle', annualRate: 0.045 },
-  { label: 'Financing a property', value: 'property', annualRate: 0.029 },
-]
+const loanPurposesQuery = useLoanPurposesQuery()
+const repaymentPeriodsQuery = useRequestedRepaymentPeriodsQuery()
+const termMonthsQuery = useRequestedTermMonthsQuery()
 
-const repaymentFrequencyOptions: Array<SelectOption<number>> = [
-  { label: 'Weekly', value: 52 },
-  { label: 'Fortnightly', value: 26 },
-  { label: 'Monthly', value: 12 },
-]
+const isOptionsLoading = computed(
+  () =>
+    loanPurposesQuery.isPending.value ||
+    repaymentPeriodsQuery.isPending.value ||
+    termMonthsQuery.isPending.value
+)
 
-const loanTermOptions: Array<SelectOption<number>> = [
-  { label: '6 months', value: 6 },
-  { label: '12 months', value: 12 },
-  { label: '2 years', value: 24 },
-  { label: '3 years', value: 36 },
-  { label: '5 years', value: 60 },
-  { label: '10 years', value: 120 },
-  { label: '20 years', value: 240 },
-]
+const loanPurposeOptions = computed(() => loanPurposesQuery.data.value ?? [])
+const repaymentFrequencyOptions = computed(() => repaymentPeriodsQuery.data.value ?? [])
+const loanTermOptions = computed(() => termMonthsQuery.data.value ?? [])
 
 function parsePrincipal (raw: string): number | null {
   const normalized = raw.replace(/[\s,]/g, '')
@@ -50,13 +39,19 @@ function parsePrincipal (raw: string): number | null {
   return Number.isFinite(n) ? n : null
 }
 
-function purposeAnnualRate (purposeValue: string): number | null {
-  const opt = loanPurposeOptions.find((o) => o.value === purposeValue)
+function purposeAnnualRate (
+  purposeValue: string,
+  purposes: LoanPurposeOptionResponse[]
+): number | null {
+  const opt = purposes.find((o) => o.value === purposeValue)
   return opt ? opt.annualRate : null
 }
 
-function frequencyLabel (paymentsPerYear: number): string {
-  const opt = repaymentFrequencyOptions.find((o) => o.value === paymentsPerYear)
+function frequencyLabel (
+  paymentsPerYear: number,
+  options: Array<{ label: string; value: number }>
+): string {
+  const opt = options.find((o) => o.value === paymentsPerYear)
   return opt ? opt.label.toLowerCase() : 'period'
 }
 
@@ -80,8 +75,11 @@ const resultsFrequencyLabel = ref('')
 const hasResults = ref(false)
 
 const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
+  const purposes = loanPurposeOptions.value
+  const freqOptions = repaymentFrequencyOptions.value
+
   const principal = parsePrincipal(values.loanAmount)
-  const annualRate = purposeAnnualRate(values.loanPurpose)
+  const annualRate = purposeAnnualRate(values.loanPurpose, purposes)
   const paymentsPerYear = values.repaymentFrequency
   const termMonths = values.loanTermMonths
 
@@ -110,18 +108,34 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
   const repaymentRounded = ceilToDollars(result.repaymentPerPeriod)
   repaymentPerPeriod.value = repaymentRounded
   totalRepayment.value = ceilToDollars(repaymentRounded * result.numberOfPayments)
-  resultsFrequencyLabel.value = frequencyLabel(paymentsPerYear)
+  resultsFrequencyLabel.value = frequencyLabel(paymentsPerYear, freqOptions)
   hasResults.value = true
 })
 </script>
 
 <template>
   <div class="grid gap-8 md:grid-cols-2 md:gap-10">
-    <form
-      class="min-w-0"
-      @submit="onSubmit"
-    >
-      <div class="flex flex-col gap-4">
+    <div class="relative min-h-[20rem] min-w-0">
+      <Transition
+        enter-active-class="transition-opacity duration-200"
+        leave-active-class="transition-opacity duration-200"
+        enter-from-class="opacity-0"
+        leave-to-class="opacity-0"
+      >
+        <div
+          v-if="isOptionsLoading"
+          key="loading"
+          class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/90 backdrop-blur-[1px]"
+        >
+          <AppLoadingSpinner label="Loading loan options…" />
+        </div>
+      </Transition>
+
+      <form
+        class="flex flex-col gap-4"
+        :class="{ 'pointer-events-none opacity-50': isOptionsLoading }"
+        @submit="onSubmit"
+      >
         <label class="flex flex-col gap-1">
           <span class="text-sm font-medium">Loan amount</span>
           <input
@@ -207,13 +221,13 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
           <button
             type="submit"
             class="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
-            :disabled="isSubmitting"
+            :disabled="isSubmitting || isOptionsLoading"
           >
             Calculate
           </button>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
 
     <div class="min-w-0">
       <LoanRepaymentResults

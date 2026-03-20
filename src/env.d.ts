@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 
-declare module '*.vue' {
-  import type { DefineComponent } from 'vue'
-  const component: DefineComponent<{}, {}, any>
-  export default component
+interface ImportMetaEnv {
+  /** Base URL for the Express API (`backend/index.js`), no trailing slash. */
+  readonly VITE_API_BASE_URL?: string
 }
+
+// `*.vue` shim lives in root `shims-vue.d.ts` (included by tsconfig) for consistent IDE + vue-tsc resolution.
