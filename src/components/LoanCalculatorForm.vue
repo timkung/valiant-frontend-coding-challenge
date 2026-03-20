@@ -125,7 +125,7 @@ function parsePrincipal (raw: string): number | null {
   return Number.isFinite(n) && raw !== '' ? n : null
 }
 
-const { defineField, handleSubmit, isSubmitting } = useForm<LoanCalculatorFormValues>({
+const { defineField } = useForm<LoanCalculatorFormValues>({
   initialValues: {
     loanAmount: '',
     loanPurpose: '',
@@ -144,11 +144,15 @@ const totalRepayment = ref(0)
 const resultsFrequencyLabel = ref('')
 const hasResults = ref(false)
 
-const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
-  const principal = parsePrincipal(values.loanAmount)
-  const annualRate = purposeAnnualRateByValue.value[values.loanPurpose]
-  const paymentsPerYear = values.repaymentFrequency
-  const termMonths = values.loanTermMonths
+function runCalculation () {
+  if (isOptionsLoading.value) {
+    return
+  }
+
+  const principal = parsePrincipal(loanAmount.value)
+  const annualRate = purposeAnnualRateByValue.value[loanPurpose.value]
+  const paymentsPerYear = repaymentFrequency.value
+  const termMonths = loanTermMonths.value
 
   if (
     principal === null ||
@@ -178,7 +182,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
   resultsFrequencyLabel.value =
     frequencyLabelByPaymentsPerYear.value[paymentsPerYear] ?? 'period'
   hasResults.value = true
-})
+}
 </script>
 
 <template>
@@ -199,10 +203,9 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
         </div>
       </Transition>
 
-      <form
+      <div
         class="flex flex-col gap-4"
         :class="{ 'pointer-events-none opacity-50': isOptionsLoading }"
-        @submit="onSubmit"
       >
         <label class="flex flex-col gap-1">
           <span class="text-sm font-medium">Loan amount</span>
@@ -217,6 +220,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
             @beforeinput="onLoanAmountBeforeInput"
             @paste="onLoanAmountPaste"
             @input="onLoanAmountInput"
+            @blur="runCalculation"
           >
         </label>
 
@@ -226,6 +230,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
             v-model="loanPurpose"
             name="loanPurpose"
             class="rounded border border-slate-300 px-3 py-2"
+            @change="runCalculation"
           >
             <option
               disabled
@@ -249,6 +254,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
             v-model.number="repaymentFrequency"
             name="repaymentFrequency"
             class="rounded border border-slate-300 px-3 py-2"
+            @change="runCalculation"
           >
             <option
               disabled
@@ -272,6 +278,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
             v-model.number="loanTermMonths"
             name="loanTermMonths"
             class="rounded border border-slate-300 px-3 py-2"
+            @change="runCalculation"
           >
             <option
               disabled
@@ -288,17 +295,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
             </option>
           </select>
         </label>
-
-        <div class="pt-2">
-          <button
-            type="submit"
-            class="rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-50"
-            :disabled="isSubmitting || isOptionsLoading"
-          >
-            Calculate
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
 
     <div class="min-w-0">
@@ -312,7 +309,7 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
         v-else
         class="flex h-full min-h-[12rem] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/80 p-6 text-center text-sm text-slate-500"
       >
-        Enter details and press Calculate to see repayments.
+        Enter an amount and choices, then tab out or change a field to see repayments.
       </div>
     </div>
   </div>

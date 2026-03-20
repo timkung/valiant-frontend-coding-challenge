@@ -5,8 +5,8 @@
 - [x] setup basic form using veevalidate to manage form state
 - [x] setup repayment calculation and basic ui
 - [x] setup api integration
+- [x] add field validation
 - [] tidy up form fields using components
-- [] add field validation
 - [] base styling
 - [] responsive styles
 - [] unit test calculations
