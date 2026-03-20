@@ -6,7 +6,7 @@
 - [x] setup repayment calculation and basic ui
 - [x] setup api integration
 - [x] add field validation
-- [] tidy up form fields using components
+- [x] tidy up form fields using components
 - [] base styling
 - [] responsive styles
 - [] unit test calculations

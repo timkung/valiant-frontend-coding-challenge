@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { useForm } from 'vee-validate'
+import { computed, ref } from 'vue'
 
-import AppLoadingSpinner from '@/components/AppLoadingSpinner.vue'
-import NumberInput from '@/components/NumberInput.vue'
+import AppLoadingSpinner from '@/components/common/AppLoadingSpinner.vue'
+import NumberInput from '@/components/fields/NumberInput.vue'
+import SelectInput from '@/components/fields/SelectInput.vue'
 import LoanRepaymentResults from '@/components/LoanRepaymentResults.vue'
-import SelectInput from '@/components/SelectInput.vue'
 import { useLoanPurposesQuery } from '@/queries/useLoanPurposesQuery'
 import { useRequestedRepaymentPeriodsQuery } from '@/queries/useRequestedRepaymentPeriodsQuery'
 import { useRequestedTermMonthsQuery } from '@/queries/useRequestedTermMonthsQuery'
