@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useForm } from 'vee-validate'
 
-import type { LoanPurposeOptionResponse } from '@/api/types/loanOptions'
 import AppLoadingSpinner from '@/components/AppLoadingSpinner.vue'
 import LoanRepaymentResults from '@/components/LoanRepaymentResults.vue'
 import { useLoanPurposesQuery } from '@/queries/useLoanPurposesQuery'
@@ -18,10 +17,12 @@ type LoanCalculatorFormValues = {
   loanTermMonths: number | ''
 }
 
+// queries to retrieve loan options
 const loanPurposesQuery = useLoanPurposesQuery()
 const repaymentPeriodsQuery = useRequestedRepaymentPeriodsQuery()
 const termMonthsQuery = useRequestedTermMonthsQuery()
 
+// check if any of the queries are loading
 const isOptionsLoading = computed(
   () =>
     loanPurposesQuery.isPending.value ||
@@ -29,30 +30,99 @@ const isOptionsLoading = computed(
     termMonthsQuery.isPending.value
 )
 
+// extract the options from the queries
 const loanPurposeOptions = computed(() => loanPurposesQuery.data.value ?? [])
 const repaymentFrequencyOptions = computed(() => repaymentPeriodsQuery.data.value ?? [])
 const loanTermOptions = computed(() => termMonthsQuery.data.value ?? [])
 
+/** purpose `value` → `annualRate` (rebuilt when options load / change). */
+const purposeAnnualRateByValue = computed(() => {
+  const map: Record<string, number> = {}
+  for (const o of loanPurposeOptions.value) {
+    map[o.value] = o.annualRate
+  }
+  return map
+})
+
+/** repayment frequency `value` (payments per year) → display label (lowercase). */
+const frequencyLabelByPaymentsPerYear = computed(() => {
+  const map: Record<number, string> = {}
+  for (const o of repaymentFrequencyOptions.value) {
+    map[o.value] = o.label.toLowerCase()
+  }
+  return map
+})
+
+// util to clean up non-digits from the input
+function digitsOnly (raw: string): string {
+  return raw.replace(/\D/g, '')
+}
+
+/**
+ * Inserts only digits from the incoming edit; non-digits are dropped.
+ * If `insert` is empty, we bail after preventDefault: applying `''` would delete the
+ * current selection without adding digits (e.g. typing only letters over a range).
+ * Non-empty `ev.data` with `insert === ''` means there were no 0–9 characters to keep.
+ */
+function onLoanAmountBeforeInput (event: Event) {
+  const ev = event as InputEvent
+  if (ev.data === null || ev.data === '') {
+    return
+  }
+  if (ev.inputType !== 'insertText' && ev.inputType !== 'insertReplacementText') {
+    return
+  }
+
+  const insert = digitsOnly(ev.data)
+  ev.preventDefault()
+
+  if (insert === '') {
+    return
+  }
+
+  const el = ev.target as HTMLInputElement
+  const start = el.selectionStart ?? 0
+  const end = el.selectionEnd ?? 0
+  const v = loanAmount.value
+  loanAmount.value = v.slice(0, start) + insert + v.slice(end)
+
+  // uses nextTick + setSelectionRange so the caret ends after the inserted digits.
+  nextTick(() => {
+    const pos = start + insert.length
+    el.setSelectionRange(pos, pos)
+  })
+}
+
+/** Paste only digit characters; cursor position is preserved after insert. */
+function onLoanAmountPaste (event: ClipboardEvent) {
+  event.preventDefault()
+  const el = event.target as HTMLInputElement
+
+  // extract the digits from the clipboard data
+  const paste = digitsOnly(event.clipboardData?.getData('text/plain') ?? '')
+
+  // get selection range to preserve the cursor position
+  const start = el.selectionStart ?? 0
+  const end = el.selectionEnd ?? 0
+  const v = loanAmount.value
+  loanAmount.value = v.slice(0, start) + paste + v.slice(end)
+
+  // uses nextTick + setSelectionRange so the caret ends after the inserted digits.
+  nextTick(() => {
+    const pos = start + paste.length
+    el.setSelectionRange(pos, pos)
+  })
+}
+
+/** Syncs model after allowed input (also covers drag-drop, autofill, etc.). */
+function onLoanAmountInput (event: Event) {
+  const el = event.target as HTMLInputElement
+  loanAmount.value = digitsOnly(el.value)
+}
+
 function parsePrincipal (raw: string): number | null {
-  const normalized = raw.replace(/[\s,]/g, '')
-  const n = Number.parseFloat(normalized)
-  return Number.isFinite(n) ? n : null
-}
-
-function purposeAnnualRate (
-  purposeValue: string,
-  purposes: LoanPurposeOptionResponse[]
-): number | null {
-  const opt = purposes.find((o) => o.value === purposeValue)
-  return opt ? opt.annualRate : null
-}
-
-function frequencyLabel (
-  paymentsPerYear: number,
-  options: Array<{ label: string; value: number }>
-): string {
-  const opt = options.find((o) => o.value === paymentsPerYear)
-  return opt ? opt.label.toLowerCase() : 'period'
+  const n = Number.parseFloat(raw)
+  return Number.isFinite(n) && raw !== '' ? n : null
 }
 
 const { defineField, handleSubmit, isSubmitting } = useForm<LoanCalculatorFormValues>({
@@ -75,17 +145,14 @@ const resultsFrequencyLabel = ref('')
 const hasResults = ref(false)
 
 const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
-  const purposes = loanPurposeOptions.value
-  const freqOptions = repaymentFrequencyOptions.value
-
   const principal = parsePrincipal(values.loanAmount)
-  const annualRate = purposeAnnualRate(values.loanPurpose, purposes)
+  const annualRate = purposeAnnualRateByValue.value[values.loanPurpose]
   const paymentsPerYear = values.repaymentFrequency
   const termMonths = values.loanTermMonths
 
   if (
     principal === null ||
-    annualRate === null ||
+    annualRate === undefined ||
     paymentsPerYear === '' ||
     termMonths === ''
   ) {
@@ -108,7 +175,8 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
   const repaymentRounded = ceilToDollars(result.repaymentPerPeriod)
   repaymentPerPeriod.value = repaymentRounded
   totalRepayment.value = ceilToDollars(repaymentRounded * result.numberOfPayments)
-  resultsFrequencyLabel.value = frequencyLabel(paymentsPerYear, freqOptions)
+  resultsFrequencyLabel.value =
+    frequencyLabelByPaymentsPerYear.value[paymentsPerYear] ?? 'period'
   hasResults.value = true
 })
 </script>
@@ -139,12 +207,16 @@ const onSubmit = handleSubmit((values: LoanCalculatorFormValues) => {
         <label class="flex flex-col gap-1">
           <span class="text-sm font-medium">Loan amount</span>
           <input
-            v-model="loanAmount"
+            :value="loanAmount"
             name="loanAmount"
             type="text"
-            inputmode="decimal"
+            inputmode="numeric"
+            pattern="[0-9]*"
             autocomplete="off"
             class="rounded border border-slate-300 px-3 py-2"
+            @beforeinput="onLoanAmountBeforeInput"
+            @paste="onLoanAmountPaste"
+            @input="onLoanAmountInput"
           >
         </label>
 
