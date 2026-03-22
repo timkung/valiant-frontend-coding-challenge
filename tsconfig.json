@@ -16,6 +16,12 @@
       "@/*": ["src/*"]
     }
   },
-  "include": ["shims-vue.d.ts", "src/**/*.ts", "src/**/*.d.ts", "src/**/*.vue"]
+  "include": [
+    "shims-vue.d.ts",
+    "src/**/*.ts",
+    "src/**/*.d.ts",
+    "src/**/*.vue",
+    "tests/**/*.ts"
+  ]
 }
 

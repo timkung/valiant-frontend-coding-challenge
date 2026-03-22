@@ -78,6 +78,10 @@ module.exports = {
       globals: {
         ...require('eslint-plugin-vitest').environments.env.globals,
       },
+      rules: {
+        // Inline `defineComponent` wrappers for v-model are normal in unit tests.
+        'vue/one-component-per-file': 'off',
+      },
     },
   ],
   rules: {

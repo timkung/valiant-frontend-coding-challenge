@@ -8,14 +8,10 @@ defineOptions({
 
 const props = withDefaults(
   defineProps<{
-    /**
-     * `bare`: no default border/padding — inline sentence fields (styles + inline bg/margins).
-     */
-    variant?: 'default' | 'bare'
     /** Merged onto the native control (declare explicitly so it always applies in CE/shadow DOM). */
     class?: string | string[] | Record<string, boolean>
   }>(),
-  { variant: 'default', class: undefined }
+  { class: undefined }
 )
 
 const attrs = useAttrs()
@@ -23,21 +19,14 @@ const attrs = useAttrs()
 const model = defineModel<string>({ default: '' })
 
 const rootClass = computed(() => {
-  const base =
-    props.variant === 'bare'
-      ? ''
-      : 'rounded border border-slate-300 px-3 py-2'
   const fromParent = normalizeClass(props.class)
-  return [base, fromParent].filter(Boolean).join(' ')
+  return fromParent || ''
 })
 
 /** Inline bg + horizontal margin so Chrome can’t lose the cascade inside shadow DOM. */
 const mergedStyle = computed(() => {
   const fromAttrs = attrs.style
-  if (props.variant !== 'bare') {
-    return fromAttrs
-  }
-  const bare = {
+  const sentence = {
     backgroundColor: '#262c2d',
     marginLeft: '0.35em',
     marginRight: '0.35em',
@@ -47,12 +36,12 @@ const mergedStyle = computed(() => {
     paddingRight: '0.35rem',
   } as Record<string, string>
   if (fromAttrs == null) {
-    return bare
+    return sentence
   }
   if (typeof fromAttrs === 'string') {
-    return bare
+    return sentence
   }
-  return { ...(fromAttrs as Record<string, string>), ...bare }
+  return { ...(fromAttrs as Record<string, string>), ...sentence }
 })
 
 function digitsOnly (raw: string): string {
@@ -116,13 +105,13 @@ function onInput (event: Event) {
 <template>
   <input
     :class="rootClass"
-    :data-sentence-input="props.variant === 'bare' ? '' : undefined"
+    data-sentence-input=""
     type="text"
     inputmode="numeric"
     pattern="[0-9]*"
     spellcheck="false"
     v-bind="{ ...attrs, class: undefined, style: undefined }"
-    :size="props.variant === 'bare' ? 10 : undefined"
+    :size="10"
     :style="mergedStyle"
     autocomplete="off"
     :value="model"

@@ -186,7 +186,6 @@ function runCalculation () {
                 <span class="whitespace-nowrap">I need</span>
                 <NumberInput
                   v-model="loanAmount"
-                  variant="bare"
                   name="loanAmount"
                   class="sentence-control sentence-control--amount"
                   placeholder="amount"
@@ -199,7 +198,6 @@ function runCalculation () {
                 <span>for</span>
                 <SelectInput
                   v-model="loanPurpose"
-                  variant="bare"
                   name="loanPurpose"
                   class="sentence-control sentence-control--purpose"
                   :options="loanPurposeOptions"
@@ -214,7 +212,6 @@ function runCalculation () {
                 <span class="whitespace-nowrap">repaid</span>
                 <SelectInput
                   v-model="repaymentFrequency"
-                  variant="bare"
                   name="repaymentFrequency"
                   class="sentence-control sentence-control--frequency"
                   :options="repaymentFrequencyOptions"
@@ -228,7 +225,6 @@ function runCalculation () {
                 <span>over</span>
                 <SelectInput
                   v-model="loanTermMonths"
-                  variant="bare"
                   name="loanTermMonths"
                   class="sentence-control sentence-control--term"
                   :options="loanTermOptions"

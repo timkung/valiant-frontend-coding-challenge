@@ -20,17 +20,12 @@ const props = withDefaults(
      * When true, selected values are coerced with `Number()` (use for numeric enums from the API).
      */
     valueAsNumber?: boolean
-    /**
-     * `bare`: no default border/padding — inline sentence fields (styles + inline bg/margins).
-     */
-    variant?: 'default' | 'bare'
     /** Merged onto the native control (declare explicitly so it always applies in CE/shadow DOM). */
     class?: string | string[] | Record<string, boolean>
   }>(),
   {
     placeholder: 'Select…',
     valueAsNumber: false,
-    variant: 'default',
     class: undefined,
   }
 )
@@ -44,20 +39,13 @@ const attrs = useAttrs()
 const model = defineModel<string | number | ''>({ default: '' })
 
 const rootClass = computed(() => {
-  const base =
-    props.variant === 'bare'
-      ? ''
-      : 'rounded border border-slate-300 px-3 py-2'
   const fromParent = normalizeClass(props.class)
-  return [base, fromParent].filter(Boolean).join(' ')
+  return fromParent || ''
 })
 
 const mergedStyle = computed(() => {
   const fromAttrs = attrs.style
-  if (props.variant !== 'bare') {
-    return fromAttrs
-  }
-  const bare = {
+  const sentence = {
     backgroundColor: '#262c2d',
     marginLeft: '0.35em',
     marginRight: '0.35em',
@@ -67,12 +55,12 @@ const mergedStyle = computed(() => {
     paddingRight: 'calc(1rem + 0.35rem)',
   } as Record<string, string>
   if (fromAttrs == null) {
-    return bare
+    return sentence
   }
   if (typeof fromAttrs === 'string') {
-    return bare
+    return sentence
   }
-  return { ...(fromAttrs as Record<string, string>), ...bare }
+  return { ...(fromAttrs as Record<string, string>), ...sentence }
 })
 
 const displayValue = computed(() => {
@@ -103,7 +91,7 @@ function onChange (event: Event) {
 <template>
   <select
     :class="rootClass"
-    :data-sentence-input="props.variant === 'bare' ? '' : undefined"
+    data-sentence-input=""
     v-bind="{ ...attrs, class: undefined, style: undefined }"
     :style="mergedStyle"
     :value="displayValue"
