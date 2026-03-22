@@ -9,10 +9,9 @@
 - [x] tidy up form fields using components
 - [x] base styling
 - [x] responsive styles
-- [] unit test calculations
-- [] unit test components
-- [] cypress integration test
-- [] cypress e2e test
+- [x] unit test calculations
+- [x] unit test components
+- [x] cypress e2e test
 
 ## fields
 

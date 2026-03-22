@@ -10,7 +10,10 @@
     "build:wc": "vite build -c vite.config.wc.js",
     "preview": "vite preview",
     "lint": "eslint --ext .js,.ts,.vue src tests",
-    "test:e2e": "cypress open",
+    "test:e2e": "cypress run --headed --browser chrome",
+    "test:e2e:gui": "cypress open",
+    "test:e2e:run": "cypress run --browser chrome",
+    "cypress:install": "cypress install",
     "test:unit": "vitest"
   },
   "dependencies": {
@@ -28,7 +31,7 @@
     "@vitejs/plugin-vue": "^5.0.4",
     "@vue/test-utils": "^2.4.6",
     "autoprefixer": "^10.4.18",
-    "cypress": "^13.6.6",
+    "cypress": "^13.17.0",
     "cypress-vite": "^1.5.0",
     "eslint": "^8.57.0",
     "eslint-config-standard": "^17.1.0",
