@@ -7,7 +7,7 @@ defineOptions({
 </script>
 
 <template>
-  <div class="mx-auto max-w-5xl p-6">
+  <div class="min-h-dvh w-full">
     <LoanCalculatorForm />
   </div>
 </template>

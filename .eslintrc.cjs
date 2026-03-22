@@ -12,6 +12,23 @@ module.exports = {
   plugins: [
     '@typescript-eslint',
   ],
+  // Used by eslint-plugin-tailwindcss for every file (including Vite’s virtual SFC chunks).
+  settings: {
+    tailwindcss: {
+      whitelist: [
+        'calculator-panel',
+        'sentence-fields',
+        'sentence',
+        'sentence-line',
+        'sentence-chunk',
+        'sentence-control',
+        'sentence-control--amount',
+        'sentence-control--purpose',
+        'sentence-control--frequency',
+        'sentence-control--term',
+      ],
+    },
+  },
   overrides: [
     {
       files: [
@@ -20,6 +37,26 @@ module.exports = {
       ],
       plugins: ['tailwindcss'],
       extends: ['plugin:tailwindcss/recommended'],
+      rules: {
+        // Rule options win over `settings` (see eslint-plugin-tailwindcss `getOption`).
+        'tailwindcss/no-custom-classname': [
+          'warn',
+          {
+            whitelist: [
+              'calculator-panel',
+              'sentence-fields',
+              'sentence',
+              'sentence-line',
+              'sentence-chunk',
+              'sentence-control',
+              'sentence-control--amount',
+              'sentence-control--purpose',
+              'sentence-control--frequency',
+              'sentence-control--term',
+            ],
+          },
+        ],
+      },
     },
     {
       files: ['**/*.d.ts'],

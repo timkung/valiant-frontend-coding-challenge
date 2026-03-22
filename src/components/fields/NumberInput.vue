@@ -1,12 +1,59 @@
 <script setup lang="ts">
-import { nextTick } from 'vue'
+import { computed, nextTick, normalizeClass, useAttrs } from 'vue'
 
 defineOptions({
   name: 'NumberInput',
   inheritAttrs: false,
 })
 
+const props = withDefaults(
+  defineProps<{
+    /**
+     * `bare`: no default border/padding — inline sentence fields (styles + inline bg/margins).
+     */
+    variant?: 'default' | 'bare'
+    /** Merged onto the native control (declare explicitly so it always applies in CE/shadow DOM). */
+    class?: string | string[] | Record<string, boolean>
+  }>(),
+  { variant: 'default', class: undefined }
+)
+
+const attrs = useAttrs()
+
 const model = defineModel<string>({ default: '' })
+
+const rootClass = computed(() => {
+  const base =
+    props.variant === 'bare'
+      ? ''
+      : 'rounded border border-slate-300 px-3 py-2'
+  const fromParent = normalizeClass(props.class)
+  return [base, fromParent].filter(Boolean).join(' ')
+})
+
+/** Inline bg + horizontal margin so Chrome can’t lose the cascade inside shadow DOM. */
+const mergedStyle = computed(() => {
+  const fromAttrs = attrs.style
+  if (props.variant !== 'bare') {
+    return fromAttrs
+  }
+  const bare = {
+    backgroundColor: '#262c2d',
+    marginLeft: '0.35em',
+    marginRight: '0.35em',
+    paddingTop: '0',
+    paddingBottom: '0',
+    paddingLeft: '0.35rem',
+    paddingRight: '0.35rem',
+  } as Record<string, string>
+  if (fromAttrs == null) {
+    return bare
+  }
+  if (typeof fromAttrs === 'string') {
+    return bare
+  }
+  return { ...(fromAttrs as Record<string, string>), ...bare }
+})
 
 function digitsOnly (raw: string): string {
   return raw.replace(/\D/g, '')
@@ -68,12 +115,15 @@ function onInput (event: Event) {
 
 <template>
   <input
-    class="rounded border border-slate-300 px-3 py-2"
+    :class="rootClass"
+    :data-sentence-input="props.variant === 'bare' ? '' : undefined"
     type="text"
     inputmode="numeric"
     pattern="[0-9]*"
     spellcheck="false"
-    v-bind="$attrs"
+    v-bind="{ ...attrs, class: undefined, style: undefined }"
+    :size="props.variant === 'bare' ? 10 : undefined"
+    :style="mergedStyle"
     autocomplete="off"
     :value="model"
     @beforeinput="onBeforeInput"
@@ -81,3 +131,50 @@ function onInput (event: Event) {
     @input="onInput"
   >
 </template>
+
+<style scoped>
+/* Co-located with the control so rules apply inside custom-element shadow roots. */
+input[data-sentence-input] {
+  display: inline-block !important;
+  width: auto !important;
+  min-width: 2.5ch;
+  /* Same cap as `sentence-control--frequency` / `--term` in LoanCalculatorForm */
+  max-width: min(100%, 14rem);
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  border-width: 0 !important;
+  border-bottom-width: 1px !important;
+  border-style: dotted !important;
+  border-color: rgb(255 255 192 / 0.35) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  vertical-align: baseline;
+  font: inherit;
+  color: inherit !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[data-sentence-input]::placeholder {
+  color: rgb(255 255 192 / 0.4);
+}
+
+input[data-sentence-input]:-webkit-autofill,
+input[data-sentence-input]:-webkit-autofill:hover,
+input[data-sentence-input]:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffc0;
+  caret-color: #ffffc0;
+  -webkit-box-shadow: 0 0 0 1000px #262c2d inset;
+  box-shadow: 0 0 0 1000px #262c2d inset;
+  transition: background-color 999999s ease-out 0s;
+}
+
+input[data-sentence-input]:focus-visible {
+  border-bottom-style: solid !important;
+  border-bottom-color: rgb(255 255 192 / 0.8) !important;
+  box-shadow:
+    0 0 0 1000px #262c2d inset,
+    0 1px 0 0 rgb(255 255 192 / 0.85) !important;
+}
+</style>

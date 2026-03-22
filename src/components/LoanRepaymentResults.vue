@@ -27,27 +27,31 @@ function formatAmount (value: number): string {
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 rounded-lg border border-slate-200 bg-slate-50 p-6">
-    <h2 class="text-lg font-semibold text-slate-900">
-      Results
+  <div class="flex min-h-0 flex-col gap-6">
+    <h2 class="font-heading text-h2 font-normal tracking-tight text-results-fg">
+      Repayment details
     </h2>
-    <dl class="flex flex-col gap-4">
-      <div class="flex flex-col gap-1">
-        <dt class="text-sm text-slate-600">
-          Repayment ({{ frequencyLabel }})
-        </dt>
-        <dd class="text-2xl font-semibold tabular-nums text-slate-900">
-          {{ formatAmount(repaymentPerPeriod) }}
-        </dd>
-      </div>
-      <div class="flex flex-col gap-1">
-        <dt class="text-sm text-slate-600">
-          Total repayment
-        </dt>
-        <dd class="text-xl font-semibold tabular-nums text-slate-900">
-          {{ formatAmount(totalRepayment) }}
-        </dd>
-      </div>
-    </dl>
+    <div
+      class="rounded-[20px] bg-results-inner p-6 shadow-[6px_4px_17px_#00000040] ring-1 ring-results-fg/10"
+    >
+      <dl class="flex flex-col gap-5 text-results-fg">
+        <div class="flex flex-col gap-1">
+          <dt class="text-h4 font-medium">
+            Repayment ({{ frequencyLabel }})
+          </dt>
+          <dd class="text-h3 font-semibold tabular-nums">
+            {{ formatAmount(repaymentPerPeriod) }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-1">
+          <dt class="text-h4 font-medium">
+            Total repayment
+          </dt>
+          <dd class="text-h3 font-semibold tabular-nums">
+            {{ formatAmount(totalRepayment) }}
+          </dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </template>

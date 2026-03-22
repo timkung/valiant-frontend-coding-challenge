@@ -1,4 +1,5 @@
 import { defineCustomElement } from 'vue'
+import '@/document.css'
 import App from '@/App.vue'
 import styles from '@/style.css?inline'
 

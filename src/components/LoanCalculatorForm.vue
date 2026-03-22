@@ -139,86 +139,131 @@ function runCalculation () {
 </script>
 
 <template>
-  <div class="grid gap-8 md:grid-cols-2 md:gap-10">
-    <div class="relative min-h-[20rem] min-w-0">
-      <Transition
-        enter-active-class="transition-opacity duration-200"
-        leave-active-class="transition-opacity duration-200"
-        enter-from-class="opacity-0"
-        leave-to-class="opacity-0"
+  <div
+    class="grid min-h-dvh w-full grid-cols-1 grid-rows-[auto_1fr] items-stretch md:grid-cols-[3fr_2fr] md:grid-rows-1"
+  >
+    <!-- Calculator: full-width stripe -->
+    <section
+      class="calculator-panel relative flex min-w-0 flex-col bg-calculator-bg px-6 py-10 text-calculator-fg sm:px-10 md:min-h-dvh md:py-12 lg:px-14"
+    >
+      <h1
+        class="mb-8 text-balance font-heading text-h1 font-normal tracking-tight text-calculator-fg"
       >
-        <div
-          v-if="isOptionsLoading"
-          key="loading"
-          class="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/90 backdrop-blur-[1px]"
+        Loan repayment calculator
+      </h1>
+      <div class="relative min-w-0 md:min-h-[20rem] md:flex-1">
+        <Transition
+          enter-active-class="transition-opacity duration-200"
+          leave-active-class="transition-opacity duration-200"
+          enter-from-class="opacity-0"
+          leave-to-class="opacity-0"
         >
-          <AppLoadingSpinner label="Loading loan options…" />
+          <div
+            v-if="isOptionsLoading"
+            key="loading"
+            class="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-[#262c2d]/[0.92] backdrop-blur-[2px]"
+          >
+            <AppLoadingSpinner
+              label="Loading loan options…"
+              variant="on-dark"
+            />
+          </div>
+        </Transition>
+
+        <fieldset
+          class="sentence-fields m-0 min-w-0 border-0 p-0"
+          :class="{ 'pointer-events-none opacity-50': isOptionsLoading }"
+        >
+          <legend class="sr-only">
+            Loan amount, purpose, repayment frequency, and loan term
+          </legend>
+          <div
+            class="sentence m-0 min-w-0 max-w-4xl text-pretty text-3xl leading-relaxed text-calculator-fg md:text-4xl md:leading-relaxed"
+            role="paragraph"
+          >
+            <span class="sentence-line">
+              <span class="sentence-chunk">
+                <span class="whitespace-nowrap">I need</span>
+                <NumberInput
+                  v-model="loanAmount"
+                  variant="bare"
+                  name="loanAmount"
+                  class="sentence-control sentence-control--amount"
+                  placeholder="amount"
+                  aria-label="Loan amount"
+                  autocomplete="off"
+                  @blur="runCalculation"
+                />
+              </span>
+              <span class="sentence-chunk">
+                <span>for</span>
+                <SelectInput
+                  v-model="loanPurpose"
+                  variant="bare"
+                  name="loanPurpose"
+                  class="sentence-control sentence-control--purpose"
+                  :options="loanPurposeOptions"
+                  placeholder="…"
+                  aria-label="Loan purpose"
+                  @change="runCalculation"
+                />
+              </span>
+            </span>
+            <span class="sentence-line">
+              <span class="sentence-chunk">
+                <span class="whitespace-nowrap">repaid</span>
+                <SelectInput
+                  v-model="repaymentFrequency"
+                  variant="bare"
+                  name="repaymentFrequency"
+                  class="sentence-control sentence-control--frequency"
+                  :options="repaymentFrequencyOptions"
+                  placeholder="…"
+                  value-as-number
+                  aria-label="Repayment frequency"
+                  @change="runCalculation"
+                />
+              </span>
+              <span class="sentence-chunk">
+                <span>over</span>
+                <SelectInput
+                  v-model="loanTermMonths"
+                  variant="bare"
+                  name="loanTermMonths"
+                  class="sentence-control sentence-control--term"
+                  :options="loanTermOptions"
+                  placeholder="…"
+                  value-as-number
+                  aria-label="Loan term"
+                  @change="runCalculation"
+                />
+              </span>
+            </span>
+          </div>
+        </fieldset>
+      </div>
+    </section>
+
+    <!-- Results: full-width stripe -->
+    <section
+      class="flex min-h-0 flex-1 flex-col bg-results-bg px-6 py-10 text-results-fg sm:px-10 md:min-h-dvh md:flex-none md:py-12 lg:px-14"
+    >
+      <div
+        class="flex min-h-0 flex-1 flex-col justify-start md:min-h-0 md:flex-1"
+      >
+        <LoanRepaymentResults
+          v-if="repaymentResults.hasResults"
+          :frequency-label="repaymentResults.frequencyLabel"
+          :repayment-per-period="repaymentResults.repaymentPerPeriod"
+          :total-repayment="repaymentResults.totalRepayment"
+        />
+        <div
+          v-else
+          class="flex min-h-[12rem] flex-1 flex-col items-start justify-start rounded-xl border border-dashed border-results-fg/25 bg-results-fg/[0.04] p-8 text-left text-sm leading-relaxed text-results-fg/75 md:items-center md:justify-center md:text-center"
+        >
+          Complete the sentence on the left, then tab out or change a field to see repayments.
         </div>
-      </Transition>
-
-      <div
-        class="flex flex-col gap-4"
-        :class="{ 'pointer-events-none opacity-50': isOptionsLoading }"
-      >
-        <label class="flex flex-col gap-1">
-          <span class="text-sm font-medium">Loan amount</span>
-          <NumberInput
-            v-model="loanAmount"
-            name="loanAmount"
-            @blur="runCalculation"
-          />
-        </label>
-
-        <label class="flex flex-col gap-1">
-          <span class="text-sm font-medium">Loan purpose</span>
-          <SelectInput
-            v-model="loanPurpose"
-            name="loanPurpose"
-            :options="loanPurposeOptions"
-            placeholder="Select a purpose"
-            @change="runCalculation"
-          />
-        </label>
-
-        <label class="flex flex-col gap-1">
-          <span class="text-sm font-medium">Repayment frequency</span>
-          <SelectInput
-            v-model="repaymentFrequency"
-            name="repaymentFrequency"
-            :options="repaymentFrequencyOptions"
-            placeholder="Select a frequency"
-            value-as-number
-            @change="runCalculation"
-          />
-        </label>
-
-        <label class="flex flex-col gap-1">
-          <span class="text-sm font-medium">Loan term</span>
-          <SelectInput
-            v-model="loanTermMonths"
-            name="loanTermMonths"
-            :options="loanTermOptions"
-            placeholder="Select a term"
-            value-as-number
-            @change="runCalculation"
-          />
-        </label>
       </div>
-    </div>
-
-    <div class="min-w-0">
-      <LoanRepaymentResults
-        v-if="repaymentResults.hasResults"
-        :frequency-label="repaymentResults.frequencyLabel"
-        :repayment-per-period="repaymentResults.repaymentPerPeriod"
-        :total-repayment="repaymentResults.totalRepayment"
-      />
-      <div
-        v-else
-        class="flex h-full min-h-[12rem] items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/80 p-6 text-center text-sm text-slate-500"
-      >
-        Enter an amount and choices, then tab out or change a field to see repayments.
-      </div>
-    </div>
+    </section>
   </div>
 </template>

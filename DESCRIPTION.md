@@ -7,8 +7,8 @@
 - [x] setup api integration
 - [x] add field validation
 - [x] tidy up form fields using components
-- [] base styling
-- [] responsive styles
+- [x] base styling
+- [x] responsive styles
 - [] unit test calculations
 - [] unit test components
 - [] cypress integration test
