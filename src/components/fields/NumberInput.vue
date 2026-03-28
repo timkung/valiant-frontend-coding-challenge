@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Field } from 'vee-validate'
 import { computed, nextTick, normalizeClass, useAttrs } from 'vue'
 
 defineOptions({
@@ -10,8 +11,12 @@ const props = withDefaults(
   defineProps<{
     /** Merged onto the native control (declare explicitly so it always applies in CE/shadow DOM). */
     class?: string | string[] | Record<string, boolean>
+    name: string
+    /** Optional bounds surfaced as `data-min` / `data-max` on the input. */
+    min?: number
+    max?: number
   }>(),
-  { class: undefined }
+  { class: undefined, min: undefined, max: undefined }
 )
 
 const attrs = useAttrs()
@@ -100,25 +105,45 @@ function onInput (event: Event) {
   const el = event.target as HTMLInputElement
   model.value = digitsOnly(el.value)
 }
+
+function doValidate (value: any): boolean | string {
+  const numValue = parseFloat(value)
+
+  if (isNaN(numValue)) {
+    return 'Invalid number'
+  }
+
+  if (props.min !== undefined && numValue < props.min) {
+    return `Loan amount must be greater than ${props.min}`
+  }
+
+  if (props.max !== undefined && numValue > props.max) {
+    return `Loan amount must be less than ${props.max}`
+  }
+
+  return true
+}
 </script>
 
 <template>
-  <input
+  <Field
+    autocomplete="off"
+    :name="name"
     :class="rootClass"
+    :rules="doValidate"
+    :size="10"
+    :style="mergedStyle"
+    :value="model"
+    v-bind="{ ...attrs, class: undefined, style: undefined }"
     data-sentence-input=""
-    type="text"
     inputmode="numeric"
     pattern="[0-9]*"
     spellcheck="false"
-    v-bind="{ ...attrs, class: undefined, style: undefined }"
-    :size="10"
-    :style="mergedStyle"
-    autocomplete="off"
-    :value="model"
+    type="text"
     @beforeinput="onBeforeInput"
     @paste="onPaste"
     @input="onInput"
-  >
+  />
 </template>
 
 <style scoped>

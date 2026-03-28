@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useForm } from 'vee-validate'
+import { ErrorMessage, useForm } from 'vee-validate'
 import { computed, ref } from 'vue'
 
 import AppLoadingSpinner from '@/components/common/AppLoadingSpinner.vue'
@@ -62,7 +62,7 @@ const frequencyLabelByPaymentsPerYear = computed(() => {
   return map
 })
 
-const { defineField } = useForm<LoanCalculatorFormValues>({
+const { defineField, errors } = useForm<LoanCalculatorFormValues>({
   initialValues: {
     loanAmount: '',
     loanPurpose: '',
@@ -70,6 +70,9 @@ const { defineField } = useForm<LoanCalculatorFormValues>({
     loanTermMonths: '',
   },
 })
+
+const MIN_LOAN_AMOUNT = 1000
+const MAX_LOAN_AMOUNT = 20000000
 
 // One `defineField` per key keeps VeeValidate’s field-level typing and bindings.
 const [loanAmount] = defineField('loanAmount')
@@ -191,6 +194,8 @@ function runCalculation () {
                   placeholder="amount"
                   aria-label="Loan amount"
                   autocomplete="off"
+                  :min="MIN_LOAN_AMOUNT"
+                  :max="MAX_LOAN_AMOUNT"
                   @blur="runCalculation"
                 />
               </span>
@@ -248,7 +253,7 @@ function runCalculation () {
         class="flex min-h-0 flex-1 flex-col justify-start md:min-h-0 md:flex-1"
       >
         <LoanRepaymentResults
-          v-if="repaymentResults.hasResults"
+          v-if="repaymentResults.hasResults && !errors.loanAmount"
           :frequency-label="repaymentResults.frequencyLabel"
           :repayment-per-period="repaymentResults.repaymentPerPeriod"
           :total-repayment="repaymentResults.totalRepayment"
@@ -257,7 +262,12 @@ function runCalculation () {
           v-else
           class="flex min-h-[12rem] flex-1 flex-col items-start justify-start rounded-xl border border-dashed border-results-fg/25 bg-results-fg/[0.04] p-8 text-left text-sm leading-relaxed text-results-fg/75 md:items-center md:justify-center md:text-center"
         >
-          Complete the sentence on the left, then tab out or change a field to see repayments.
+          <div v-if="errors.loanAmount">
+            <ErrorMessage name="loanAmount" />
+          </div>
+          <p v-else>
+            Complete the sentence on the left, then tab out or change a field to see repayments.
+          </p>
         </div>
       </div>
     </section>

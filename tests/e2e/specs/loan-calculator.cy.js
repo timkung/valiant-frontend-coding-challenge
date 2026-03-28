@@ -33,4 +33,44 @@ describe('Loan repayment calculator', () => {
       })
     })
   })
+
+  it('shows loan amount validation below min in the results panel', () => {
+    cy.visit('/')
+
+    cy.get('[name="loanPurpose"]', { timeout: 10000 }).should('be.visible')
+
+    cy.get('[name="loanPurpose"]').select('general')
+    cy.get('[name="repaymentFrequency"]').select('12')
+    cy.get('[name="loanTermMonths"]').select('24')
+    cy.get('[name="loanAmount"]').clear()
+    cy.get('[name="loanAmount"]').type('500')
+    cy.get('[name="loanAmount"]').blur()
+
+    cy.get('section.bg-results-bg').within(() => {
+      cy.contains('Loan amount must be greater than 1000', { timeout: 10000 }).should(
+        'be.visible'
+      )
+    })
+    cy.contains('h2', 'Repayment details').should('not.exist')
+  })
+
+  it('shows loan amount validation above max in the results panel', () => {
+    cy.visit('/')
+
+    cy.get('[name="loanPurpose"]', { timeout: 10000 }).should('be.visible')
+
+    cy.get('[name="loanPurpose"]').select('general')
+    cy.get('[name="repaymentFrequency"]').select('12')
+    cy.get('[name="loanTermMonths"]').select('24')
+    cy.get('[name="loanAmount"]').clear()
+    cy.get('[name="loanAmount"]').type('25000000')
+    cy.get('[name="loanAmount"]').blur()
+
+    cy.get('section.bg-results-bg').within(() => {
+      cy.contains('Loan amount must be less than 20000000', { timeout: 10000 }).should(
+        'be.visible'
+      )
+    })
+    cy.contains('h2', 'Repayment details').should('not.exist')
+  })
 })
