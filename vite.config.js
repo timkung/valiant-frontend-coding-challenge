@@ -1,6 +1,6 @@
 import path from 'path'
 
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import eslint from 'vite-plugin-eslint'
 import vue from '@vitejs/plugin-vue'
 
@@ -17,5 +17,7 @@ export default defineConfig({
   },
   test: {
     globals: true,
+    environment: 'node',
+    include: ['tests/unit/**/*.{test,spec}.{js,ts}', 'src/**/*.{test,spec}.{js,ts}'],
   },
 })

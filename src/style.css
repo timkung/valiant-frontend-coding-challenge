@@ -1,3 +1,52 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/*
+ * Sentence form layout — lives here (not scoped SFC) so it ships in `style.css?inline`
+ * for `defineCustomElement` and always applies inside the `valiant-app` shadow root.
+ */
+@layer components {
+  .sentence {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35em 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sentence-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2em 0.35em;
+    min-width: 0;
+  }
+
+  .sentence-chunk {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2em 0.35em;
+    min-width: 0;
+  }
+
+  .sentence .sentence-control {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .sentence .sentence-control--amount {
+    text-align: left;
+  }
+
+  .sentence .sentence-control--purpose {
+    max-width: min(100%, 22rem);
+  }
+
+  .sentence .sentence-control--frequency,
+  .sentence .sentence-control--term {
+    max-width: min(100%, 14rem);
+  }
+}
